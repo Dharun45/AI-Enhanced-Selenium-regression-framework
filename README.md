@@ -11,17 +11,20 @@ Key Features
 - Credential and secret redaction before sending failure context to the AI provider.
 - AI analysis does not determine or alter TestNG pass/fail outcomes.
 Technology Stack
-- Java 21
-- Selenium WebDriver 4
-- TestNG
-- Maven
-- Page Object Model (POM)
-- Gemini API
-- Java HttpClient
-- Jackson
-- Log4j2
-- WebDriverManager
-- ChromeDriver
+flowchart TD
+        A["Java 21"] --> B["Maven"]
+        B --> C["TestNG"]
+        C --> D["Page Object Model (POM)"]
+        D --> E["Selenium WebDriver 4"]
+        E --> F["WebDriverManager"]
+        F --> G["ChromeDriver"]
+        G --> H["Chrome Browser / Application"]
+
+        C -. "on test failure" .-> I["AI Failure Analysis"]
+        I --> J["Java HttpClient"]
+        J --> K["Gemini API"]
+        K --> L["Jackson"]
+        I --> M["Log4j2"]
 Test Coverage
 The framework includes UI scenarios across the following areas:
 Area	Coverage
