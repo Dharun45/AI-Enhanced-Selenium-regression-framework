@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="AI-Enhanced Selenium Regression Suite" verbose="1">
+    <test name="Full Regression">
+        <groups>
+            <run>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.dharun.aiqa.tests"/>
+        </packages>
+    </test>
+</suite>
