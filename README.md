@@ -1,44 +1,64 @@
-AI-Enhanced Selenium Regression Testing Framework
-An AI-enhanced UI regression automation framework built with Java 21, Selenium WebDriver, TestNG, Maven, and Page Object Model (POM) to test the SauceDemo e-commerce application. The framework integrates Gemini-powered failure analysis while keeping AI analysis isolated from test execution and test results.
-Key Features
-- Automated UI regression coverage for login, inventory, cart, checkout, and session workflows.
+content = """# AI-Enhanced Selenium Regression Testing Framework
+
+An AI-assisted UI regression automation framework built with **Java 21, Selenium WebDriver, TestNG, Maven, and Page Object Model (POM)** for testing the [SauceDemo](https://www.saucedemo.com/) e-commerce application.
+
+The framework combines conventional Selenium regression testing with Gemini-powered failure analysis. AI diagnostics are designed to support troubleshooting without changing the original test execution results.
+
+## Overview
+
+This project demonstrates how AI can be integrated into a Selenium automation framework in a controlled and maintainable way. TestNG executes UI tests, while a listener captures relevant failure context and forwards sanitized information to an AI analysis layer for diagnostic suggestions.
+
+## Key Features
+
+- Automated UI regression scenarios covering login, inventory, cart, checkout, and session workflows.
 - Selenium WebDriver automation using Java and TestNG.
-- Page Object Model for maintainable page and test code.
-- TestNG listeners for collecting and handling test failure context.
-- Gemini-powered failure analysis with structured insights and root-cause hypotheses.
-- Asynchronous AI analysis to avoid blocking the test execution flow.
-- Retry handling and resilience to AI service failures.
-- Credential and secret redaction before sending failure context to the AI provider.
-- AI analysis does not determine or alter TestNG pass/fail outcomes.
-Technology Stack
-flowchart TD
-        A["Java 21"] --> B["Maven"]
-        B --> C["TestNG"]
-        C --> D["Page Object Model (POM)"]
-        D --> E["Selenium WebDriver 4"]
-        E --> F["WebDriverManager"]
-        F --> G["ChromeDriver"]
-        G --> H["Chrome Browser / Application"]
+- Page Object Model (POM) for separation of test logic and page interactions.
+- TestNG listener integration for failure-context collection.
+- Gemini-powered analysis that provides structured diagnostic insights and possible root-cause hypotheses.
+- Asynchronous AI analysis to reduce interference with the primary test flow.
+- Resilience measures such as timeouts and retry handling for AI requests.
+- Redaction of sensitive values before diagnostic context is sent to an external provider.
+- AI analysis remains advisory and does not change TestNG pass/fail results.
 
-        C -. "on test failure" .-> I["AI Failure Analysis"]
-        I --> J["Java HttpClient"]
-        J --> K["Gemini API"]
-        K --> L["Jackson"]
-        I --> M["Log4j2"]
-Test Coverage
-The framework includes UI scenarios across the following areas:
-Area	Coverage
-Login	Valid and invalid authentication workflows
-Inventory	Product and inventory workflows
-Cart	Cart interaction and product management
-Checkout	Checkout workflow
-Session	Session-related behavior
+## Technology Stack
 
+| Technology | Purpose |
+|---|---|
+| Java 21 | Programming language |
+| Selenium WebDriver 4 | Browser UI automation |
+| TestNG | Test execution, assertions, and listeners |
+| Maven | Dependency and build management |
+| Page Object Model | Maintainable automation structure |
+| WebDriverManager / Selenium Manager | Browser driver management, as configured |
+| Chrome | Browser under test |
+| Java HttpClient | HTTP communication with AI service |
+| Gemini API | AI-assisted failure analysis |
+| Jackson | JSON serialization and parsing |
+| Log4j2 | Logging |
 
-The project reports 25 UI test cases and 6 AI-layer tests. In the reported verification run, all 31 tests passed in approximately 71 seconds. Results may vary depending on environment and application availability.
+## Test Coverage
 
-AI-layer tests validate aspects such as secret masking, response handling, and isolation/resilience when AI services fail. The project also includes a live Gemini API integration test.
-Architecture Overview
+The suite includes UI scenarios in the following areas:
+
+| Module | Coverage |
+|---|---|
+| Login | Valid and invalid authentication flows |
+| Inventory | Product and inventory interactions |
+| Cart | Cart operations and product management |
+| Checkout | Checkout workflow |
+| Session | Session-related behavior |
+
+### Test Results
+
+The project’s recorded verification run covered **25 UI tests and 6 AI-layer tests**. All **31 tests passed** in approximately **71 seconds** during that run.
+
+Execution results may vary with browser, environment, application availability, and external AI service conditions. AI-layer tests include checks for behaviors such as secret masking, response handling, and resilience/isolation. A live Gemini integration test is also included.
+
+## Architecture
+
+### UI Automation Flow
+
+```text
 TestNG Test Classes
         |
         v
@@ -49,11 +69,18 @@ Selenium WebDriver
         |
         v
 SauceDemo Application
+```
 
-TestNG Listener
+### AI Failure Analysis Flow
+
+```text
+TestNG Failure Listener
         |
         v
-Sanitized Failure Context
+Collect Failure Context
+        |
+        v
+Redact Sensitive Information
         |
         v
 AI Failure Analyzer
@@ -65,59 +92,117 @@ AIProvider Interface
 Gemini Provider
         |
         v
-Structured Failure Insights
-AI analysis runs independently of the core test outcome. It provides diagnostic insights; it does not silently modify locators, mark failed tests as passed, or replace assertion-based validation.
-Prerequisites
+Structured Diagnostic Insights
+```
+
+The AI component is a diagnostic aid. Assertions and TestNG determine the actual test outcome; AI-generated explanations do not mark failed tests as passed, alter assertions, or automatically modify test scripts.
+
+## Prerequisites
+
 - JDK 21
-- Maven
-- Google Gemini API key (only needed for live AI analysis)
-- Chrome browser
-- IntelliJ IDEA or another Java IDE (optional)
-Configuration
-Configure your Gemini API key as an environment variable rather than hardcoding it in source code.
+- Apache Maven
+- Google Gemini API key (required only for live AI analysis)
+- Google Chrome
+- IntelliJ IDEA, Eclipse, or another Java IDE (optional)
 
-Windows (Command Prompt):
-setx GEMINI_API_KEY "your-api-key"
-Restart your terminal or IDE after setting the variable.
+Verify Java and Maven are installed:
 
-Do not commit API keys, credentials, or sensitive test data to version control. Review the Gemini API provider's current data-use and retention terms before sending any diagnostic information.
-Build and Run
-Clone the repository and open its root directory:
-git clone <your-repository-url>
-cd <repository-folder>
-Run the Maven test suite:
-mvn clean test
-If your project uses a TestNG suite XML file, run it using the configured Maven/TestNG setup or from your IDE.
-Confirm the project's actual Maven Surefire and TestNG suite configuration before relying on a specific command for suite selection.
+```bash
+java -version
+mvn -version
+```
 
-Example AI Failure Analysis Flow
-1. A TestNG test fails.
-2. A listener collects relevant failure details.
-3. Sensitive values are redacted from the context.
-4. The sanitized context is passed to the failure analyzer.
-5. The configured AI provider returns structured diagnostic insights.
-6. The insights are recorded for investigation while the original TestNG result remains unchanged.
-Security and Reliability
-- API credentials are read from environment configuration.
-- Sensitive values are redacted before AI analysis.
-- AI requests should use bounded timeouts and retry behavior.
-- AI service outages should not fail otherwise independent test execution.
-- AI-generated explanations are hypotheses and must be verified by a tester.
-- Never send production credentials, personal data, or unreviewed logs to an external AI service.
-Project Goals
-- Demonstrate practical Selenium regression automation.
-- Improve failure triage with AI-assisted diagnostics.
-- Keep test execution deterministic and independent of AI availability.
-- Apply maintainable automation design using POM and TestNG.
-- Explore safe integration of AI into a traditional QA workflow.
-Future Enhancements
-- Failure screenshots and richer diagnostic attachments.
-- CI pipeline integration.
-- Improved test reports and trend analysis.
-- Additional cross-browser coverage.
-- More test scenarios and API-level validation.
-Disclaimer
-This is a learning and portfolio project using the SauceDemo test application. AI-generated failure insights are advisory and are not guaranteed to identify the true root cause.
-Author
-Dharun M
-QA Automation
+## Configuration
+
+Set your Gemini API key as an environment variable. Do not hardcode it in source code or commit it to Git.
+
+### Windows Command Prompt
+
+```cmd
+setx GEMINI_API_KEY \"your-api-key\"
+```
+
+Restart the terminal or IDE after setting the variable.
+
+### macOS / Linux
+
+```bash
+export GEMINI_API_KEY=\"your-api-key\"
+```
+
+Review the AI provider’s current data-use and retention policies before sending logs or diagnostic context. Avoid transmitting production credentials, personal information, or sensitive application data.
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Dharun45/AI-Enhanced-Selenium-regression-framework.git
+cd AI-Enhanced-Selenium-regression-framework
+```
+
+### 2. Build the Project
+
+```bash
+mvn clean compile
+```
+
+### 3. Run Tests
+
+```bash
+mvn test
+```
+
+If the project configures a specific TestNG suite XML or Maven Surefire profile, use the suite/profile configured in the repository. You can also run test classes from your IDE.
+
+## AI Failure Analysis Workflow
+
+1. A UI test fails during TestNG execution.
+2. The listener captures relevant failure information.
+3. Sensitive values are sanitized or redacted.
+4. The failure analyzer submits the approved context to the configured AI provider.
+5. The provider returns structured diagnostic suggestions.
+6. The analysis is logged or reported for investigation.
+7. The original TestNG result remains unchanged.
+
+AI output should be reviewed and verified by a tester. It is a hypothesis—not proof of the root cause.
+
+## Security and Reliability
+
+- Store API keys in environment variables or approved secret-management mechanisms.
+- Redact sensitive data before external AI requests.
+- Use bounded request timeouts and controlled retry behavior.
+- Keep AI service failures isolated from core UI test outcomes where designed.
+- Do not expose secrets in logs, reports, screenshots, or repository history.
+- Verify AI-generated recommendations before making code changes.
+
+## Project Goals
+
+- Demonstrate maintainable Selenium regression automation.
+- Apply POM and TestNG practices to UI test design.
+- Explore AI-assisted failure triage and debugging.
+- Preserve deterministic, assertion-driven test outcomes.
+- Integrate external AI capabilities with security and resilience considerations.
+
+## Future Enhancements
+
+- Capture and attach failure screenshots and richer diagnostic artifacts.
+- Integrate the framework into a CI pipeline.
+- Add enhanced test reports and execution trend analysis.
+- Expand cross-browser coverage.
+- Add further UI scenarios and API-level validations.
+
+## Disclaimer
+
+This is a learning and portfolio project using the SauceDemo test application. AI-generated diagnostic insights may be incomplete or incorrect and should not be treated as definitive root-cause analysis.
+
+## Author
+
+**Dharun M**
+
+[GitHub Repository](https://github.com/Dharun45/AI-Enhanced-Selenium-regression-framework)
+"""
+path = "/mnt/data/README_AI_Enhanced_Selenium.md"
+with open(path, "w", encoding="utf-8") as f:
+    f.write(content)
+print(path)
