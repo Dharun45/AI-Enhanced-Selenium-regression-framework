@@ -1,4 +1,4 @@
-content = """# AI-Enhanced Selenium Regression Testing Framework
+content = # AI-Enhanced Selenium Regression Testing Framework
 
 An AI-assisted UI regression automation framework built with **Java 21, Selenium WebDriver, TestNG, Maven, and Page Object Model (POM)** for testing the [SauceDemo](https://www.saucedemo.com/) e-commerce application.
 
